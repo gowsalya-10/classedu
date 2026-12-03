@@ -47,3 +47,26 @@ This document records architectural and technical decisions made during developm
 - Radix UI or React Aria for shadcn: Base UI was recommended as default
 - Jest instead of Vitest: Vitest is faster and better integrated with Vite
 - Cypress instead of Playwright: Playwright has better cross-browser support out of the box
+
+### 2026-11-25 - Day 2 Sign-in and Roles
+
+**Context**: Day 2 goal is Google OAuth sign-in restricted to a college email domain, with three roles (staff, representative, student) enforced via Supabase Auth and row-level security.
+
+**Decision**:
+- Used Supabase Auth with the Google OAuth provider
+- Restricted sign-in to the college email domain via two checks: (1) an `hd` hint sent to Google as a UX hint, and (2) server-side `endsWith` validation in the OAuth callback before the session is confirmed
+- Used `@supabase/ssr` for session management; session cookies are refreshed on every request by the proxy at `src/proxy.ts`
+- Stored roles in `class_members.role` using a PostgreSQL enum (`staff`, `representative`, `student`); all mutations go through the service-role admin client — no client-side writes are permitted (RLS denies them)
+- Used an `invites` table to allow staff to pre-assign roles by email before a user's first sign-in; new users without an invite are added as `student` to the default class
+- Domain validation SQL function (`validate_email_domain`) is kept as a reusable SQL helper but is not wired to a database trigger, because Supabase Auth login is not interceptable via a standard DML trigger; authoritative enforcement is in the application callback
+- Proxy entry point is `src/proxy.ts` exporting `proxy` (Next.js 16 deprecates `middleware.ts` in favour of `proxy.ts`, matching `PROXY_LOCATION_REGEXP` `(?:src/)?proxy`; `src/` is used here because all application code lives in `src/`)
+- Sign-in page uses `<Suspense>` around the `useSearchParams()` consumer as required by Next.js App Router
+
+**Rationale**:
+- Two-layer domain enforcement (UX hint + server validation) prevents easy bypass while keeping UX clean
+- Service-role-only writes to `class_members` are the simplest way to enforce deny-by-default from the database layer
+- Invite-first join means staff can prepare roles for a cohort before the first login
+
+**Alternatives Considered**:
+- Supabase email+password with custom invite flow: rejected in favour of Google OAuth to avoid password management
+- Database trigger for domain validation: not feasible without superuser access and not effective against Supabase Auth's internal session issuing path

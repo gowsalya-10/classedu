@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Navigation } from "@/components/Navigation";
 import { ServiceWorkerRegistration } from "@/components/ServiceWorkerRegistration";
+import { getCurrentMembership } from "@/lib/membership";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -20,7 +21,10 @@ export const metadata: Metadata = {
   manifest: "/manifest.json",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const membership = await getCurrentMembership();
+  const role = membership?.role || null;
+
   return (
     <html
       lang="en"
@@ -29,7 +33,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         <ServiceWorkerRegistration />
         <div className="flex flex-1">
-          <Navigation />
+          <Navigation role={role} />
           <main className="flex-1 md:ml-0 pb-16 md:pb-0">
             {children}
           </main>

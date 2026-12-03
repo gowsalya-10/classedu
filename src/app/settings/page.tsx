@@ -1,4 +1,8 @@
-export default function Settings() {
+import { requireAuth } from '@/lib/guards';
+
+export default async function Settings() {
+  await requireAuth();
+
   return (
     <div className="p-6">
       <h1 className="text-2xl font-bold mb-4">Settings</h1>

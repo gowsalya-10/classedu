@@ -1,4 +1,8 @@
-export default function Announcements() {
+import { requireAuth } from '@/lib/guards';
+
+export default async function Announcements() {
+  await requireAuth();
+
   return (
     <div className="p-6">
       <h1 className="text-2xl font-bold mb-4">Announcements</h1>
