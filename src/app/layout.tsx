@@ -1,18 +1,23 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Suspense } from "react";
+import localFont from "next/font/local";
 import "./globals.css";
 import { Navigation } from "@/components/Navigation";
 import { ServiceWorkerRegistration } from "@/components/ServiceWorkerRegistration";
 import { getCurrentMembership } from "@/lib/membership";
 
-const geistSans = Geist({
+const geistSans = localFont({
+  src: "./fonts/geist-latin.woff2",
   variable: "--font-geist-sans",
-  subsets: ["latin"],
+  weight: "100 900",
+  style: "normal",
 });
 
-const geistMono = Geist_Mono({
+const geistMono = localFont({
+  src: "./fonts/geist-mono-latin.woff2",
   variable: "--font-geist-mono",
-  subsets: ["latin"],
+  weight: "100 900",
+  style: "normal",
 });
 
 export const metadata: Metadata = {
@@ -21,10 +26,12 @@ export const metadata: Metadata = {
   manifest: "/manifest.json",
 };
 
-export default async function RootLayout({ children }: LayoutProps<"/">) {
+async function NavigationWithRole() {
   const membership = await getCurrentMembership();
-  const role = membership?.role || null;
+  return <Navigation role={membership?.role || null} />;
+}
 
+export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
@@ -33,7 +40,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         <ServiceWorkerRegistration />
         <div className="flex flex-1">
-          <Navigation role={role} />
+          <Suspense fallback={<Navigation role={null} />}>
+            <NavigationWithRole />
+          </Suspense>
           <main className="flex-1 md:ml-0 pb-16 md:pb-0">
             {children}
           </main>

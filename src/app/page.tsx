@@ -1,6 +1,8 @@
 import { requireAuth } from '@/lib/guards';
 import { getCurrentMembership } from '@/lib/membership';
 
+export const instant = false;
+
 export default async function Home() {
   const user = await requireAuth();
 

@@ -1,5 +1,7 @@
 import { requireStaff } from '@/lib/guards';
 
+export const instant = false;
+
 export default async function AdminPage() {
   await requireStaff();
 

@@ -1,5 +1,7 @@
 import { requireAuth } from '@/lib/guards';
 
+export const instant = false;
+
 export default async function Announcements() {
   await requireAuth();
 
