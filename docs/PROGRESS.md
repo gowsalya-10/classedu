@@ -19,3 +19,29 @@ This document tracks daily progress through the 13-day build plan.
 
 **Next:**
 - Day 2: Sign-in and roles
+
+## Day 2 - Sign-in and Roles (2026-11-25)
+
+**Completed:**
+- Added `@supabase/ssr` and `@supabase/supabase-js` dependencies; added `tsx` for the seed script
+- Created four Supabase client helpers: browser (`client.ts`), server-component (`server.ts`), admin/service-role (`admin.ts`), and middleware (`route-handler.ts`)
+- Implemented Google OAuth sign-in page (`src/app/auth/sign-in/`) with college-email domain hint
+- Implemented OAuth callback route (`src/app/auth/callback/route.ts`) with exact server-side email domain validation, validated same-origin `next` redirects, invite-based role assignment, and default-class student fallback
+- Implemented sign-out POST route (`src/app/auth/sign-out/route.ts`)
+- Added proxy at `src/proxy.ts` (Next.js 16 `PROXY_LOCATION_REGEXP` `(?:src/)?proxy`) to refresh Supabase sessions and redirect signed-out visitors away from protected routes while keeping `/auth/*` public
+- Created `src/lib/auth.ts` with exact-match `isAllowedEmailDomain()`, `getDomainFromEmail()`, and `getSafeRedirectPath()` helpers
+- Created `src/lib/membership.ts` with `Role` type, `Membership` interface, `getCurrentMembership()`, and `isStaff/isRepresentative/isStudent()` predicates
+- Created `src/lib/guards.ts` with `requireAuth()` and `requireStaff()` server guards and enforced them across protected pages (`/`, `/announcements`, `/resources`, `/calendar`, `/messages`, `/settings`, and staff-only `/admin`)
+- Updated `src/app/layout.tsx` to fetch the current membership and pass the role to `<Navigation>`
+- Updated `src/app/page.tsx` to enforce `requireAuth()` and display email and role
+- Updated `src/components/Navigation.tsx` to filter nav items by role and add sign-in/sign-out controls
+- Added staff-only admin stub at `src/app/admin/page.tsx` protected by `requireStaff()`
+- Created five database migrations: profiles, classes, class_members (role enum + RLS), invites, and a domain-validation SQL helper
+- Added `supabase/seed.sql` and `scripts/seed.ts` for development seeding
+- Aligned `.env.example` and Supabase helpers (`client.ts`, `server.ts`, `route-handler.ts`, `admin.ts`, `scripts/seed.ts`) to use `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, and `SUPABASE_SECRET_KEY` (plus `NEXT_PUBLIC_ALLOWED_EMAIL_DOMAIN`)
+- Wrapped `useSearchParams()` caller on the sign-in page in a `<Suspense>` boundary (Next.js App Router requirement)
+- Updated `e2e/smoke.spec.ts` to cover the unauthenticated redirect to sign-in and the sign-in page UI
+- Added unit tests: `src/test/auth.test.ts`, `src/test/callback.test.ts`, `src/test/guards.test.ts`, `src/test/membership.test.ts`, `src/test/route-handler.test.ts`
+
+**Next:**
+- Day 3: Database and access rules
