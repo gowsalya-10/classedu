@@ -9,6 +9,7 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest",
+    "test:rls": "tsx scripts/test-rls-permissions.ts",
     "test:e2e": "playwright test",
     "seed": "TEST_MODE=true tsx scripts/seed.ts"
   },

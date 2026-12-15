@@ -23,6 +23,19 @@ jobs:
       - name: Install dependencies
         run: npm ci --legacy-peer-deps
 
+      - name: Set up Supabase CLI
+        uses: supabase/setup-cli@v3
+        with:
+          version: latest
+
+      - name: Start local Supabase
+        run: supabase start -x studio,inbucket,storage-api,imgproxy,edge-runtime,logflare,vector
+
+      - name: Reset database and seed
+        run: |
+          supabase db reset --local
+          supabase status --env --output-format text >> "$GITHUB_ENV"
+
       - name: Lint
         run: npm run lint
 
@@ -31,6 +44,13 @@ jobs:
 
       - name: Unit tests
         run: npm run test -- --run
+
+      - name: Database permission tests
+        run: npm run test:rls
+        env:
+          API_URL: ${{ env.API_URL }}
+          ANON_KEY: ${{ env.ANON_KEY }}
+          SERVICE_ROLE_KEY: ${{ env.SERVICE_ROLE_KEY }}
 
       - name: Build
         run: npm run build
