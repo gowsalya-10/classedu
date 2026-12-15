@@ -87,3 +87,25 @@ This document records architectural and technical decisions made during developm
 **Alternatives Considered**:
 - Relying on Google's hosted-domain hint alone: rejected because it is not an authorization check
 - Relying only on deployment environment variables: rejected because an unset server variable currently allows every domain
+
+### 2026-12-15 - Day 3 Content Tables and Row-Level Security
+
+**Context**: Announcements, student suggestions, announcement history, and the audit log need database-enforced access rules before any announcement interface is built.
+
+**Decision**:
+- Keep announcement categories global and readable to any authenticated class member; seed the three initial categories in the migration.
+- Use class-scoped SECURITY DEFINER membership helpers with an empty search path to avoid recursive `class_members` RLS checks.
+- Let staff and representatives create and update announcements, but grant updates only to editable content columns so the class, creator, and official flag cannot be reassigned afterward. Only staff can delete.
+- Let students create pending suggestions only under their own user id and read only their own suggestions. Staff and representatives may review pending suggestions, with column-level grants preventing edits to submitted text.
+- Record the pre-update announcement snapshot on every update. Write publish, edit, and archive audit events through a trigger; only staff can read the audit log.
+- Run role-based permission tests against a fresh local Supabase stack in CI, alongside the unit tests.
+
+**Rationale**:
+- Database policies and column grants remain authoritative even when a client bypasses application UI checks.
+- Keeping category rows global avoids duplicating the same fixed taxonomy for every class; announcements and all user-generated content remain class-scoped.
+- Snapshotting the old row makes each edit recoverable while keeping the version table shape minimal.
+
+**Alternatives Considered**:
+- Querying `class_members` directly from announcement policies: rejected because its own RLS can recurse. Security-definer helpers query it without evaluating member policies and expose only the calling user's role.
+- Giving publishers full-row update access: rejected because that would allow changing class ownership and creator attribution.
+- Granting representatives access to audit records: rejected because the requested audit access is staff-only.
