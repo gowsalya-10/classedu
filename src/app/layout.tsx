@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import { Suspense } from "react";
 import localFont from "next/font/local";
 import "./globals.css";
@@ -31,7 +32,7 @@ async function NavigationWithRole() {
   return <Navigation role={membership?.role || null} />;
 }
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
