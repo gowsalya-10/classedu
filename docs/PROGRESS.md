@@ -52,3 +52,21 @@ This document tracks daily progress through the 13-day build plan.
 - Restricted Google sign-in to the exact `sece.ac.in` email domain, with a safe server-side default if deployment configuration is missing
 - Set the college domain hint for Google sign-in and configured the `class-coord` Vercel Production environment variables
 - Added domain allowlist tests for valid SECE addresses, unrelated domains, and subdomains
+
+## Day 3 - Content Schema and Database Permissions (2026-12-15)
+
+**Completed:**
+- Added announcement categories, announcements, announcement version snapshots, suggestions, and audit log tables with enums, indexes, and seeded categories
+- Added non-recursive, security-definer class membership and role helper functions
+- Enabled RLS on all new tables, revoked broad table privileges, and added class- and role-scoped policies
+- Restricted announcement updates and suggestion review to column-level grants to protect ownership and submitted content
+- Added trigger-based announcement history and publish/edit/archive audit records
+- Added a role-based local Supabase permission suite and configured CI to migrate/seed a fresh database before running it
+- Fixed development seed membership inserts to skip auth users that do not exist
+- Ran lint (passed with four existing warnings), TypeScript typecheck, 35 unit tests, and the production webpack build successfully
+
+**Verification limitation:**
+- Docker Desktop was not running in this environment, so the live Supabase migration and permission suite could not be executed locally. CI is configured to run both against a fresh local Supabase stack.
+
+**Next:**
+- Day 4: Build the announcement experience on top of the tested database policies

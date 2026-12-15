@@ -10,10 +10,10 @@ const TEST_MODE = process.env.TEST_MODE === 'true';
 // Test user credentials for development/testing
 // These users must be created in Supabase Auth dashboard first
 const testUsers = [
-  { email: 'staff@test.edu', role: 'staff' },
-  { email: 'rep@test.edu', role: 'representative' },
-  { email: 'student1@test.edu', role: 'student' },
-  { email: 'student2@test.edu', role: 'student' },
+  { email: 'staff@sece.ac.in', role: 'staff' },
+  { email: 'rep@sece.ac.in', role: 'representative' },
+  { email: 'student1@sece.ac.in', role: 'student' },
+  { email: 'student2@sece.ac.in', role: 'student' },
 ];
 
 async function seed() {
