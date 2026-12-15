@@ -45,3 +45,10 @@ This document tracks daily progress through the 13-day build plan.
 
 **Next:**
 - Day 3: Database and access rules
+
+## Day 2 Follow-up - College Email Domain (2026-12-15)
+
+**Completed:**
+- Restricted Google sign-in to the exact `sece.ac.in` email domain, with a safe server-side default if deployment configuration is missing
+- Set the college domain hint for Google sign-in and configured the `class-coord` Vercel Production environment variables
+- Added domain allowlist tests for valid SECE addresses, unrelated domains, and subdomains

@@ -70,3 +70,20 @@ This document records architectural and technical decisions made during developm
 **Alternatives Considered**:
 - Supabase email+password with custom invite flow: rejected in favour of Google OAuth to avoid password management
 - Database trigger for domain validation: not feasible without superuser access and not effective against Supabase Auth's internal session issuing path
+
+### 2026-12-15 - Restrict Sign-in to the SECE Email Domain
+
+**Context**: The app should allow sign-in only for students and staff using college email addresses at `sece.ac.in`.
+
+**Decision**:
+- Set `sece.ac.in` as the default server-side allowed domain and Google hosted-domain hint
+- Keep `ALLOWED_EMAIL_DOMAIN` and `NEXT_PUBLIC_ALLOWED_EMAIL_DOMAIN` configurable, with `sece.ac.in` as the fallback so a missing variable cannot allow all domains
+- Set both variables in the `class-coord` Vercel Production environment
+
+**Rationale**:
+- The callback's exact domain comparison is authoritative; Google's hosted-domain parameter only guides account selection
+- A code fallback avoids fail-open behavior if a deployment environment variable is missing
+
+**Alternatives Considered**:
+- Relying on Google's hosted-domain hint alone: rejected because it is not an authorization check
+- Relying only on deployment environment variables: rejected because an unset server variable currently allows every domain

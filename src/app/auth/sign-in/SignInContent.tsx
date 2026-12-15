@@ -3,6 +3,7 @@
 import { createClient } from '@/lib/supabase/client';
 import { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
+import { DEFAULT_ALLOWED_EMAIL_DOMAIN } from '@/lib/auth';
 
 export default function SignInContent() {
   const searchParams = useSearchParams();
@@ -25,9 +26,11 @@ export default function SignInContent() {
         options: {
           redirectTo: `${window.location.origin}/auth/callback`,
           // This is a hint to Google, but we still validate on the server
-          queryParams: process.env.NEXT_PUBLIC_ALLOWED_EMAIL_DOMAIN
-            ? { hd: process.env.NEXT_PUBLIC_ALLOWED_EMAIL_DOMAIN }
-            : undefined,
+          queryParams: {
+            hd:
+              process.env.NEXT_PUBLIC_ALLOWED_EMAIL_DOMAIN ||
+              DEFAULT_ALLOWED_EMAIL_DOMAIN,
+          },
         },
       });
 

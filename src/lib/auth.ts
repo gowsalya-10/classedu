@@ -1,3 +1,5 @@
+export const DEFAULT_ALLOWED_EMAIL_DOMAIN = 'sece.ac.in';
+
 /**
  * Validates that an email address belongs to the exact configured college domain.
  * Case and surrounding whitespace are normalized, and an optional leading `@` on

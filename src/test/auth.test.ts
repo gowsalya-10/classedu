@@ -1,11 +1,25 @@
 import { describe, it, expect } from 'vitest';
 import {
+  DEFAULT_ALLOWED_EMAIL_DOMAIN,
   isAllowedEmailDomain,
   getDomainFromEmail,
   getSafeRedirectPath,
 } from '@/lib/auth';
 
 describe('isAllowedEmailDomain', () => {
+  it('allows only the configured SECE email domain', () => {
+    expect(DEFAULT_ALLOWED_EMAIL_DOMAIN).toBe('sece.ac.in');
+    expect(
+      isAllowedEmailDomain('student@sece.ac.in', DEFAULT_ALLOWED_EMAIL_DOMAIN)
+    ).toBe(true);
+    expect(
+      isAllowedEmailDomain('student@other.ac.in', DEFAULT_ALLOWED_EMAIL_DOMAIN)
+    ).toBe(false);
+    expect(
+      isAllowedEmailDomain('student@cs.sece.ac.in', DEFAULT_ALLOWED_EMAIL_DOMAIN)
+    ).toBe(false);
+  });
+
   it('allows any email when allowedDomain is empty or whitespace', () => {
     expect(isAllowedEmailDomain('anyone@anywhere.com', '')).toBe(true);
     expect(isAllowedEmailDomain('anyone@anywhere.com', '   ')).toBe(true);

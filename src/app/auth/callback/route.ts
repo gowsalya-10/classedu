@@ -1,6 +1,10 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { getSafeRedirectPath, isAllowedEmailDomain } from '@/lib/auth';
+import {
+  DEFAULT_ALLOWED_EMAIL_DOMAIN,
+  getSafeRedirectPath,
+  isAllowedEmailDomain,
+} from '@/lib/auth';
 import { NextResponse } from 'next/server';
 
 export async function GET(request: Request) {
@@ -23,7 +27,8 @@ export async function GET(request: Request) {
 
     if (data.user) {
       const email = data.user.email ?? '';
-      const allowedDomain = process.env.ALLOWED_EMAIL_DOMAIN ?? '';
+      const allowedDomain =
+        process.env.ALLOWED_EMAIL_DOMAIN || DEFAULT_ALLOWED_EMAIL_DOMAIN;
 
       // Validate email domain on the server
       if (!email || !isAllowedEmailDomain(email, allowedDomain)) {
